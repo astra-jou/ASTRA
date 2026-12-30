@@ -1,7 +1,7 @@
 # IMD(INDIA Metereological Department) raw response captures — 04 August 2026
 
 This directory holds the raw JSON responses returned by IMD's live API
-endpoints on 04 August 2026, referenced by Section IV-E of the paper.
+endpoints on 04 August 2026, referenced by Section III-D of the paper.
 
 **Files:
 
@@ -9,13 +9,13 @@ endpoints on 04 August 2026, referenced by Section IV-E of the paper.
   `GET https://api.imd.gov.in/api/v1/cityforecastloc`
   captured at ~18:59 IST on 04 August 2026.
   1,274 station forecasts, ~1.86 MB.
-  Source of the Jammu-City record shown in the paper's Table III.
+  Source of the Jammu-City forecast record; the phrase-to-score map is Table I of the paper.
 
 - `districtwarning.json` — full response of
   `GET https://api.imd.gov.in/api/v1/districtwarning`
   captured at ~13:58 IST on 04 August 2026.
   730 district warnings.
-  Source of the Jammu district Y/Y/O/O/O sequence reported in Section IV-E.
+  Source of the Jammu district Y/Y/O/O/O sequence recorded on that date.
 
 These files are exactly what the API returned; no transformation has
 been applied. Reviewers can therefore verify the paper's parsed values

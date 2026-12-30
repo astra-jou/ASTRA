@@ -83,7 +83,8 @@ out["diurnal_summary"] = dict(n_days=int(len(diurnal)),
     xc_lag_range=[int(diurnal.xc_lag_min.min()), int(diurnal.xc_lag_min.max())],
     air_max_median=round(float(diurnal.air_max.median()), 1),
     air_max_max=float(diurnal.air_max.max()))
-r_sa = stats.pearsonr(d3.air_temp_c, d3.soil_temp_c)
+_v = d3[["air_temp_c", "soil_temp_c"]].dropna()
+r_sa = stats.pearsonr(_v.air_temp_c, _v.soil_temp_c)
 out["diurnal_summary"]["r_air_soil"] = round(float(r_sa[0]), 3)
 
 d3["hour"] = d3.t.dt.hour + d3.t.dt.minute / 60
@@ -93,7 +94,7 @@ for dte in full_days:
     base = g[(g.hour >= 5.5) & (g.hour < 7)].air_temp_c.mean()
     dayg = g[(g.hour >= 9) & (g.hour <= 17)]
     excess.append(pd.DataFrame(dict(lux=dayg.light_lux, ex=dayg.air_temp_c - base, soil=dayg.soil_temp_c)))
-ex = pd.concat(excess)
+ex = pd.concat(excess).dropna()
 exu = ex[ex.lux < LUX_SAT - .5]
 lr = stats.linregress(exu.lux / 1000, exu.ex)
 out["dht22_radiative"] = dict(n=int(len(exu)), slope_C_per_klux=round(float(lr.slope), 3),

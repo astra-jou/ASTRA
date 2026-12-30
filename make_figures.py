@@ -41,7 +41,7 @@ ax[0].text(dist0 + (dist1 - dist0) / 2, 101, "disturbed", ha="center", va="botto
 ax[1].plot(g.t, g.air_temp_c, color=ORANGE, label="air (DHT22)")
 ax[1].plot(g.t, g.soil_temp_c, color=BLUE, label="soil (DS18B20)")
 ax[1].set_ylabel("Temperature\n(°C)"); ax[1].legend(loc="upper right", ncol=2)
-ax[2].plot(g.t, g.ec_uscm, color=AQUA); ax[2].set_ylabel("EC\n(µS/cm)")
+ax[2].plot(g.t, g.ec_uscm, color=AQUA); ax[2].set_ylabel("EC index\n(uncal.)")
 ax[3].plot(g.t, g.light_lux / 1000, color=YELLOW)
 ax[3].axhline(LUX_SAT / 1000, color=INK2, lw=0.6, ls="--")
 ax[3].text(d3.t.iloc[-1], LUX_SAT / 1000 + 1.5, "BH1750 full scale 54.6 klx", ha="right", va="bottom", fontsize=6.5, color=INK2)
@@ -72,9 +72,9 @@ for dte, r in daily.iterrows():
     a.annotate(pd.Timestamp(dte).strftime("%d"), (r.m, r.ec), textcoords="offset points", xytext=(4, 3), fontsize=6, color=INK2)
 rs = stats.spearmanr(daily.m, daily.ec).correlation
 a.text(0.03, 0.95, f"Spearman ρ = {rs:.2f}, {len(daily)} days", transform=a.transAxes, va="top", fontsize=6.5)
-a.set_xlabel("Daily mean moisture index (%)"); a.set_ylabel("Daily mean EC (µS/cm)"); a.set_title("(b) Bulk EC tracks the outdoor dry-down", fontsize=7.5, loc="left")
+a.set_xlabel("Daily mean moisture index (%)"); a.set_ylabel("Daily mean EC index"); a.set_title("(b) EC index follows the outdoor dry-down", fontsize=7.5, loc="left")
 hrs = (d2.t - d2.t.iloc[0]).dt.total_seconds() / 3600
-for a, col, c, lab, ttl in [(ax[1, 0], "ec_uscm", AQUA, "EC (µS/cm)", "(c) Indoor II: EC drift"), (ax[1, 1], "moisture", BLUE, "Moisture index (%)", "(d) Indoor II: moisture over the same window")]:
+for a, col, c, lab, ttl in [(ax[1, 0], "ec_uscm", AQUA, "EC index", "(c) Indoor II: EC drift"), (ax[1, 1], "moisture", BLUE, "Moisture index (%)", "(d) Indoor II: moisture over the same window")]:
     a.plot(hrs, d2[col], color=c); a.set_xlabel("Elapsed time (h), from 06 Oct 10:18"); a.set_ylabel(lab)
     a.axvline((pd.Timestamp("2026-10-07 13:00", tz=TZ) - d2.t.iloc[0]).total_seconds() / 3600, color=INK2, lw=0.6, ls="--")
     a.set_title(ttl, fontsize=7.5, loc="left")
@@ -90,16 +90,16 @@ for name, c in [("D1", INK2), ("D2", AQUA), ("D3", BLUE)]:
     lab = {"D1": "Indoor I", "D2": "Indoor II", "D3": "Outdoor"}[name]
     last = sw.iloc[0]; a.text(last.tau_min + 3, last.reduction_pct, lab, fontsize=6.5, va="center", color=INK)
 a.set_xscale("log"); a.set_xlabel("Filter time constant τ (min, log)"); a.set_ylabel("Δ-variance reduction (%)")
-a.text(0.97, 0.05, "□ firmware Q = 0.01", transform=a.transAxes, ha="right", fontsize=6.5, color=INK2)
+a.text(0.97, 0.05, "□ Q = 0.01", transform=a.transAxes, ha="right", fontsize=6.5, color=INK2)
 a.set_xlim(1.4, 260); a.set_title("(a) Smoothing vs. lag over Q ∈ [10⁻³, 1]", fontsize=7.5, loc="left")
 a = ax[1]
 w = d3[(d3.t >= pd.Timestamp("2026-10-24 04:00", tz=TZ)) & (d3.t < pd.Timestamp("2026-10-24 16:00", tz=TZ))]
 R3 = sk["D3"]["R"]
 z = w.moisture.values
-for Q, c, lab in [(0.01, ORANGE, "Q = 0.01 (firmware)"), (0.3, AQUA, "Q = 0.3 (NIS ≈ 1)")]:
+for Q, c, lab in [(0.01, ORANGE, "Q = 0.01 (offline)"), (0.3, AQUA, "Q = 0.3 (NIS ≈ 1)")]:
     x, _ = kalman_1d(z, Q, R3, x0=z[0])
     a.plot(w.t, x, color=c, lw=1.2, label=lab)
-a.plot(w.t, z, "o", ms=2.4, mew=0, color=INK, alpha=0.6, label="raw (5-min samples)", zorder=3)
+a.plot(w.t, z, "o", ms=2.4, mew=0, color=INK, alpha=0.6, label="logged (5-min samples)", zorder=3)
 a.set_ylabel("Moisture index (%)"); a.legend(loc="upper right")
 a.xaxis.set_major_formatter(mdates.DateFormatter("%H:%M", tz=tz)); a.set_xlabel("24 Oct 2026 (IST)")
 a.set_title("(b) Re-wetting step, Outdoor", fontsize=7.5, loc="left")

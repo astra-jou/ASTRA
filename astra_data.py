@@ -30,6 +30,12 @@ def load_d3(include_tail=True):
     df["t"] = pd.to_datetime(df.timestamp, unit="ms", utc=True).dt.tz_convert(TZ)
     df = df.sort_values("t").reset_index(drop=True)
     df = df.rename(columns={"moisture_pct": "moisture"})
+    # sketch fallback defaults are not measurements
+    fa = (df.air_temp_c == 28.4) & (df.humidity_pct == 62.0)
+    prev, nxt = df.soil_temp_c.shift(1), df.soil_temp_c.shift(-1)
+    fs = (df.soil_temp_c == 22.5) & ((df.soil_temp_c - (prev + nxt) / 2).abs() > 3)
+    df.loc[fa, ["air_temp_c", "humidity_pct"]] = np.nan
+    df.loc[fs, "soil_temp_c"] = np.nan
     dt = df.t.diff().dt.total_seconds()
     df["seg"] = (dt > 900).cumsum()
     if not include_tail:

@@ -106,7 +106,7 @@
    "air_max": 41.5,
    "soil_max": 32.56,
    "lux_max": 21143.0,
-   "xc_lag_min": 65,
+   "xc_lag_min": 70,
    "peak_lag_min": 75.16958333333334,
    "t_air_max": "14:23",
    "t_soil_max": "15:38",
@@ -237,13 +237,13 @@
   ],
   "air_max_median": 45.1,
   "air_max_max": 46.2,
-  "r_air_soil": 0.807
+  "r_air_soil": 0.81
  },
  "dht22_radiative": {
-  "n": 936,
+  "n": 930,
   "slope_C_per_klux": 0.168,
-  "intercept": 7.2,
-  "r": 0.313
+  "intercept": 7.21,
+  "r": 0.312
  },
  "moisture_temp_xsens": {
   "window": [
@@ -364,7 +364,7 @@
   "humidity_pct": {
    "min": 24.8,
    "max": 88.0,
-   "mean": 44.4
+   "mean": 44.33
   },
   "ec_uscm": {
    "min": 51.4,
